@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vectortrace"
+version = "1.0.0"
+description = "Local vehicle telemetry replay and explainable event analytics"
+requires-python = ">=3.10"
+dependencies = []
+license = {text = "MIT"}
+
+[project.scripts]
+vectortrace = "vectortrace.__main__:main"
+
+[tool.setuptools.package-data]
+"vectortrace.web" = ["*.html", "*.js", "*.css"]
+
+[tool.setuptools.packages.find]
+include = ["vectortrace*"]
