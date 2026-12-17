@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <title>VectorTrace | Telemetry Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VectorTrace home"><span class="brand-mark">VT</span><span>VectorTrace<span class="brand-sub">TELEMETRY STUDIO</span></span></a>
+    <div class="toolbar">
+      <span class="local"><span class="dot"></span> Local processing</span>
+      <button id="demo" class="secondary">Load demo</button>
+      <label for="upload" class="button primary">Import CSV</label>
+      <input type="file" accept=".csv,text/csv" id="upload" hidden>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><div class="eyebrow">TRIP ANALYSIS</div><h1>Vehicle telemetry</h1><p id="source">Loading trip…</p></div>
+      <div class="intro-actions"><button id="export" class="secondary" disabled>Export JSON</button></div>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="dashboard" hidden>
+      <section class="metrics" aria-label="Trip summary">
+        <article class="metric"><div>Observed distance</div><strong id="distance">—</strong><small>Integrated speed</small></article>
+        <article class="metric"><div>Average speed</div><strong id="average">—</strong><small>Observed intervals</small></article>
+        <article class="metric"><div>Peak speed</div><strong id="maximum">—</strong><small>Recorded samples</small></article>
+        <article class="metric"><div>Data coverage</div><strong id="coverage">—</strong><small id="gaps">—</small></article>
+      </section>
+      <section class="workspace">
+        <div class="panel chart-panel">
+          <div class="panel-head"><div><h2>Trip timeline</h2><p>Speed and longitudinal acceleration</p></div><div class="current"><span id="current-speed">—</span><small>km/h at cursor</small></div></div>
+          <div class="chart-caption"><span>Speed (km/h)</span><span class="legend"><i class="line teal"></i>Speed <i class="line amber dashed"></i>Threshold</span></div>
+          <canvas id="speed-chart" aria-label="Speed timeline with threshold and event highlights"></canvas>
+          <div class="chart-caption"><span>Acceleration (m/s²)</span><span class="legend"><i class="line blue"></i>Acceleration <i class="line amber dashed"></i>Rule limits</span></div>
+          <canvas id="accel-chart" aria-label="Longitudinal acceleration timeline"></canvas>
+          <div class="playback">
+            <button id="play" class="primary play" aria-label="Play trip">▶</button>
+            <div class="time"><strong id="current-time">0:00</strong> / <span id="total-time">0:00</span></div>
+            <input type="range" min="0" max="120" value="0" step="0.1" id="seek" aria-label="Trip replay position">
+            <select id="rate" aria-label="Replay speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select>
+          </div>
+        </div>
+        <div class="panel route-panel">
+          <div class="panel-head"><div><h2>Route preview</h2><p>Recorded coordinates · local projection</p></div></div>
+          <canvas id="route-chart" aria-label="Recorded coordinate path with current position"></canvas>
+          <div class="route-caption"><span class="legend"><i class="line teal"></i>Trace <i class="route-dot"></i>Cursor</span><span id="route-count">—</span></div>
+          <div class="route-summary"><div><span>Trip duration</span><strong id="duration">—</strong></div><div><span>Stopped</span><strong id="stopped">—</strong></div><div><span>Samples</span><strong id="samples">—</strong></div></div>
+        </div>
+        <div class="panel event-panel">
+          <div class="panel-head"><div><h2>Detected events <span id="event-count" class="count">0</span></h2><p>Click an event to jump to that segment.</p></div><select id="filter" aria-label="Filter event types"><option value="all">All events</option><option value="hard_braking">Hard braking</option><option value="hard_acceleration">Hard acceleration</option><option value="speed_threshold">Speed threshold</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>Event</th><th>Start</th><th>Duration</th><th>Peak</th><th>Replay</th></tr></thead><tbody id="event-rows"></tbody></table></div>
+        </div>
+        <div class="panel config-panel">
+          <div class="panel-head"><div><h2>Detection rules</h2><p>Change your analysis thresholds.</p></div></div>
+          <form id="rules">
+            <label>Braking magnitude <span>m/s²</span><input name="braking_mps2" type="number" min="0.1" step="0.1" value="3" required></label>
+            <label>Acceleration <span>m/s²</span><input name="acceleration_mps2" type="number" min="0.1" step="0.1" value="2.5" required></label>
+            <label>Speed threshold <span>km/h</span><input name="speed_threshold_kph" type="number" min="1.1" step="0.1" value="80" required></label>
+            <label>Minimum event <span>s</span><input name="min_event_s" type="number" min="0.1" step="0.1" value="0.5" required></label>
+            <label>Max observation gap <span>s</span><input name="max_gap_s" type="number" min="0.1" step="0.1" value="3" required></label>
+            <button type="submit" class="primary">Recalculate analysis</button>
+          </form>
+          <p class="note">Rules flag measured patterns, not dangerous driving or traffic-law violations.</p>
+        </div>
+      </section>
+    </div>
+    <footer><span>VectorTrace 1.0 · Local-first telemetry analysis</span><span>Not a safety-critical or diagnostic system.</span></footer>
+  </main>
+</body>
+</html>
